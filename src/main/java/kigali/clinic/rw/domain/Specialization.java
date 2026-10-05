@@ -13,6 +13,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity 
 public class Specialization {
 
@@ -37,6 +39,7 @@ public class Specialization {
         joinColumns = @JoinColumn (name="doctor_id"),
         inverseJoinColumns = @JoinColumn (name="specialization_id")
      )
+     @JsonIgnore
      private List<Doctor> doctors = new ArrayList<>();
 
      public List<Doctor> getDoctors() {

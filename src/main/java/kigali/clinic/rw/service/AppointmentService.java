@@ -1,6 +1,8 @@
 package kigali.clinic.rw.service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +16,7 @@ import kigali.clinic.rw.domain.AppointmentStatus;
 import kigali.clinic.rw.repository.AppointmentRepository;
 import kigali.clinic.rw.repository.DoctorRepository;
 import kigali.clinic.rw.repository.PatientRepository;
+import jakarta.transaction.Transactional;
 
 @Service
 public class AppointmentService {
@@ -65,6 +68,19 @@ public class AppointmentService {
     public Appointment getAppointmentById(UUID id){
         return appointmentRepo.findById(id).orElse(null);
     }
+    //Quest4A2 get by appointment status
+    public List<Appointment> getAppointmentByStatus(String status){
+        return appointmentRepo.findByStatus(AppointmentStatus.valueOf(status));
+    }
+    //Quest4A4 get by date range
+    public List<Appointment> getAppointmentByDateRange(Date start, Date end){
+        return appointmentRepo.findByAppointmentDateBetween(start, end);
+    }
+    //Q6C1 Appointment per status
+    public List<Object[]> getAppointmentByStatus(){
+        return appointmentRepo.countAppointmentsByStatus();
+    }
+
     public String updateAppointment(UUID id, Appointment updatedAppointment){
 
         Optional<Appointment> existingAppointment = appointmentRepo.findById(id);
@@ -72,6 +88,7 @@ public class AppointmentService {
         if (existingAppointment.isEmpty()) {
             return "No appointment found with id " + id;
         }
+    
 
         Appointment appointmentToUpdate = existingAppointment.get();
         appointmentToUpdate.setReason(updatedAppointment.getReason());
@@ -123,5 +140,9 @@ public class AppointmentService {
             return "No appointment found with id " + id;
         }
     }
-    
+    //Absent doctor
+    @Transactional
+    public int cancelDoctorAppointmentsForDay(UUID doctorId, Date date) {
+        return appointmentRepo.cancelDoctorAppointmentsForDay(doctorId, date);
+    }
 }

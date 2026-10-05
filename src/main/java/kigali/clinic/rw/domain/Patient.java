@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 @Entity 
@@ -32,6 +33,7 @@ public class Patient {
     private Date dateOfBirth;
 
     @OneToMany (mappedBy = "patient")
+    @JsonIgnore
     private List<Appointment> appointments = new ArrayList<>();
 
     public String getFirstName() {

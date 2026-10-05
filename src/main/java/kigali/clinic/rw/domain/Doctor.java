@@ -16,6 +16,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity 
 @Table (name = "doctor")
@@ -54,6 +55,7 @@ public class Doctor {
     private List<Specialization> specializations = new ArrayList<>();
 
     @OneToMany (mappedBy = "doctor")
+    @JsonIgnore
     private List<Appointment> appointments = new ArrayList<>();
 
     public String getFirstName() {
