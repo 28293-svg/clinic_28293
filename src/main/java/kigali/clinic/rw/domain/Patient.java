@@ -1,5 +1,7 @@
 package kigali.clinic.rw.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +14,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 @Entity 
@@ -31,6 +32,17 @@ public class Patient {
 
     @Column (name="date_of_birth")
     private Date dateOfBirth;
+
+    @Column (name="ss_number", unique = true)
+    private String ssNumber;
+
+    public String getSsNumber() {
+        return ssNumber;
+    }
+
+    public void setSsNumber(String ssNumber) {
+        this.ssNumber = ssNumber;
+    }
 
     @OneToMany (mappedBy = "patient")
     @JsonIgnore
@@ -68,7 +80,8 @@ public class Patient {
         this.appointments = appointments;
     }
 
-    
-
+    public UUID getId() {
+        return id;
+    }
 
 }

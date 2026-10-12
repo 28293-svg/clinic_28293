@@ -9,7 +9,10 @@ import org.springframework.stereotype.Service;
 
 import kigali.clinic.rw.domain.Patient;
 import kigali.clinic.rw.repository.PatientRepository;
-import kigali.clinic.rw.repository.DoctorRepository;
+import kigali.clinic.rw.repository.AppointmentRepository;
+import kigali.clinic.rw.domain.Appointment;
+import kigali.clinic.rw.domain.AppointmentStatus;
+import java.time.LocalDate;
 
 @Service 
 public class PatientService {
@@ -17,8 +20,8 @@ public class PatientService {
     @Autowired 
     private PatientRepository patientRepo;
 
-    @Autowired 
-    private DoctorRepository doctorRepo;
+    @Autowired
+    private AppointmentRepository apptRepo;
 
     public String savePatient(Patient patient) {
         patientRepo.save(patient);
@@ -26,30 +29,15 @@ public class PatientService {
     }
 
     public List<Patient> getAllPatients(){
-        return patientRepo.findAll();                                
+        return patientRepo.findAll();                                // free from JpaRepository
     }
 
-    
+    // READ ONE
     public Patient getPatientById(UUID id){
-        return patientRepo.findById(id).orElse(null);               
-
-    }
-    //Quest4A1 get by lastname
-    public List<Patient> getPatientByLastName(String lastName){
-        return patientRepo.findByLastName(lastName);                
-    } 
-    //Quest5A4 get patients by doctor id
-    public List<Patient> getPatientsByDoctor(UUID doctorId) {
-        if(!doctorRepo.existsById(doctorId)){
-            return null;
-        }
-        return patientRepo.findPatientsByDoctorId(doctorId);
-    }
-    //Quest6C2 get frequent min and max patients
-    public List<Patient> getFrequentPatients(long min){
-        return patientRepo.findFrequentPatients(min);
+        return patientRepo.findById(id).orElse(null);                // no natural key, so raw UUID lookup
     }
 
+    // UPDATE
     public String updatePatient(UUID id, Patient updatedPatient){
 
         Optional<Patient> existingPatient = patientRepo.findById(id);
@@ -61,6 +49,7 @@ public class PatientService {
         patientToUpdate.setFirstName(updatedPatient.getFirstName());
         patientToUpdate.setLastName(updatedPatient.getLastName());
         patientToUpdate.setDateOfBirth(updatedPatient.getDateOfBirth());
+        patientToUpdate.setSsNumber(updatedPatient.getSsNumber());
 
         patientRepo.save(patientToUpdate);                            
         return "updated successfully";
@@ -76,5 +65,27 @@ public class PatientService {
         }
     }
 
-    
+    public List<Patient> getPatientByLastName(String lastName){
+        return patientRepo.findByLastName(lastName);
+    }
+
+    public List<Patient> getPatientsOfDoctor(UUID doctorId){
+        return patientRepo.findPatientsOfDoctor(doctorId);
+    }
+
+    public List<Patient> getFrequentPatients(long min){
+        return patientRepo.findFrequent(min);
+    }
+
+    // D2
+    public Patient getPatientBySsNumber(String ssNumber){
+        return patientRepo.findBySsNumber(ssNumber).orElse(null);
+    }
+
+    public List<Appointment> getUpcoming(Patient p){
+        return apptRepo.findByPatientAndAppointmentDateGreaterThanEqualAndStatusInOrderByAppointmentDateAsc(
+            p, java.sql.Date.valueOf(LocalDate.now()),
+            List.of(AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED));
+    }
+
 }
