@@ -23,10 +23,6 @@ public class Appointment {
     @GeneratedValue (strategy = GenerationType.UUID)
     private UUID id;
 
-    public UUID getId() {
-        return id;
-    }
-
     @Column (name="appointment_date")
     private Date appointmentDate;
 
@@ -44,6 +40,17 @@ public class Appointment {
     @ManyToOne 
     @JoinColumn (name="doctor_id")
     private Doctor doctor;
+
+    // these two are only here so the JSON body can send patientId/doctorId directly
+    @Transient
+    private UUID patientId;
+
+    @Transient
+    private UUID doctorId;
+
+    public UUID getId() {
+        return id;
+    }
 
     public Date getAppointmentDate() {
         return appointmentDate;
@@ -85,9 +92,6 @@ public class Appointment {
         this.doctor = doctor;
     }
 
-    @Transient
-    private UUID patientId;
-
     public UUID getPatientId() {
         return patientId;
     }
@@ -95,9 +99,6 @@ public class Appointment {
     public void setPatientId(UUID patientId) {
         this.patientId = patientId;
     }
-
-    @Transient
-    private UUID doctorId;
 
     public UUID getDoctorId() {
         return doctorId;
