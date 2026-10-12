@@ -9,49 +9,49 @@ import org.springframework.stereotype.Service;
 import kigali.clinic.rw.repository.SpecializationRepository;
 import kigali.clinic.rw.domain.Specialization;
 
-@Service 
+@Service
 
 public class SpecializationService {
 
-    @Autowired 
-    private SpecializationRepository specializationRepo;
+    @Autowired
+    private SpecializationRepository specDao;
 
     public String saveSpecialization(Specialization specialization) {
-
-        specializationRepo.save(specialization);
+        specDao.save(specialization);
         return "Specialization saved successfully";
     }
 
     public List<Specialization> getAllSpecializations() {
-        return specializationRepo.findAll();
+        return specDao.findAll();
     }
+
     public Specialization getSpecializationById(UUID id) {
-        return specializationRepo.findById(id).orElse(null);
+        return specDao.findById(id).orElse(null);
     }
-    //Specialization without doctors
-    public List<Specialization> getUnusedSpecializations() {
-        return specializationRepo.findUnusedSpecializations();
-    }
-    
 
-    public String updateSpecialization(UUID id, Specialization updatedSpecialization) {
-        Optional<Specialization> existingSpecialization = specializationRepo.findById(id);
+    public String updateSpecialization(UUID id, Specialization incoming) {
 
-        if (existingSpecialization.isEmpty()) {
+        Optional<Specialization> maybe = specDao.findById(id);
+        if (maybe.isEmpty()) {
             return "No specialization found with id " + id;
         }
-        Specialization specializationToUpdate = existingSpecialization.get();
-        specializationToUpdate.setName(updatedSpecialization.getName());
-        specializationRepo.save(specializationToUpdate);
+
+        Specialization target = maybe.get();
+        target.setName(incoming.getName());
+
+        specDao.save(target);
         return "updated successfully";
     }
+
     public String deleteSpecialization(UUID id) {
-        if (specializationRepo.existsById(id)) {
-            specializationRepo.deleteById(id);
-            return "Specialization deleted successfully";
-        } else {
+        if (!specDao.existsById(id)) {
             return "No specialization found with id " + id;
         }
+        specDao.deleteById(id);
+        return "Specialization deleted successfully";
     }
 
+    public List<Specialization> getSpecsWithNoDoctors() {
+        return specDao.findWithNoDoctors();
+    }
 }

@@ -1,5 +1,7 @@
 package kigali.clinic.rw.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -13,8 +15,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 @Entity 
 public class Specialization {
 
@@ -25,6 +25,10 @@ public class Specialization {
      @Column (name="name")
      private String name;
 
+     public UUID getId() {
+         return id;
+     }
+
      public String getName() {
          return name;
      }
@@ -33,12 +37,7 @@ public class Specialization {
          this.name = name;
      }
 
-     @ManyToMany 
-     @JoinTable (
-        name = "doctor_specialization",
-        joinColumns = @JoinColumn (name="doctor_id"),
-        inverseJoinColumns = @JoinColumn (name="specialization_id")
-     )
+     @ManyToMany (mappedBy = "specializations")
      @JsonIgnore
      private List<Doctor> doctors = new ArrayList<>();
 
